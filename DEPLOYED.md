@@ -1,5 +1,47 @@
 # Mainnet deployment
 
+## Vesting contract (`contract-v2`)
+
+| | |
+|---|---|
+| Contract | `klv1qqqqqqqqqqqqqpgq685m4p4t3lv9wyccaut5d9hyc2ah3k3wvevs2wqsea` |
+| `CodeHash` | `7c64cf4df21e7dc33d2f49a651ec46ba0b9bda41b2291a4fd1e2401f4f174a36` (blake2b-256 of `contract-v2/output/xport-migration-v2.wasm`, tag `audit-v2-1`) |
+| `CodeMetadata` | `0400`: readable, not upgradeable, not payable |
+| `init` | `TPORT-278J`, `XPORT-2KLU`, `6`, `6`, `1809561599`, 33 instant limits (address, amount), total 74,788.555826 XPORT |
+| Vesting | linear from 2026-12-05 17:32:32 UTC (deploy block) to the deadline |
+| Deadline | 2027-05-05 23:59:59 UTC; `claim` stays open after it |
+| Admin | `klv1whe8z8zmcdkyxnk6w66mqry4m9a6yy6k3fc8z5mj2rpx4uul5njq5ah4v7` |
+
+### Transactions, 2026-12-05
+
+| Call | Fee, KLV | Transaction |
+|---|---|---|
+| deploy | 193.58 | `eb7cf838065f2f9fe05bbc883cb8608da4b147c6b0eed8b003101413d4a41340` |
+| `fund` 2 XPORT | 6.50 | `3d777452bf1c795d3481176d5976e478bd827beecf711db0edea4880e3dd9526` |
+| `unpause` | 6.38 | `652d88803eb9a07fa69faebd655c7f589994d898bab14fbb833452fbdc1b8fa8` |
+| `migrate` 1 TPORT, address without a limit | 8.62 | `73db48fd5b30018a5eacf093183da642f2f5c87097449cf5234e2e379473a3ab` |
+| `claim` | 7.07 | `962f1ac82ae97ce49d2b1c18eb5ea85cae93a854463a29de5f9c905df12aa2be` |
+| `withdrawNew` 0.000001 XPORT | 6.79 | `3d77d67da1ff505a91babedfdfcb448dae27de8d26d0016441b9f0af78b7eadb` |
+| `pause` | 6.36 | `01e6b20f23048f848845f887059bdf1e59668021fb5515ed6d70ec020f4e01e1` |
+| `proposeAdmin` to the admin above | 7.31 | `2ebd488988250ad56ff503b17b65ba508921e29c074f26ad71a852d28ab72f92` |
+| `acceptAdmin` | 6.58 | `9ace1e7d6d707a6b69751372a82ab143f26a74fb4eefa74f88f7970dbd47b948` |
+| `unpause` | 6.38 | `fee2d277831d1d55ca0441f215c5c300920a8cc5321e8ce9c0a5cce598a277fe` |
+| `unpause` | 6.37 | `d0a18926b23ed1206fab332f39b3f40a239cd10baa3ef170186946cf69e9a465` |
+| `fund` 1,000 XPORT | 6.50 | `ad50c475df4484424b863703b69c82d55e7c735fa6cadcdd99970451656ff9d9` |
+| `migrate` 1 TPORT, address with a limit | 8.30 | `bbcd660ba7ec67aacaceb17768fc5172ed7292ede298a9c6d1751a2a556caa9d` |
+| `pause` | 6.36 | `3eb00e0e804b1981213ce2e8ba69c5a184faa6e3de4b3526fd7b368064ebb530` |
+
+### Checks
+
+- Read-only checks after the deploy: 30 of 30, among them every instant limit.
+- The auditor's read-only call battery: 92 of 92, state unchanged.
+- Swap without a limit: 1 TPORT reached the burn address, 1 XPORT went to vesting, the unlocked
+  part was paid at once; `claim` paid the unlocked rest. Both equal the schedule at the block time.
+- Swap with a limit: 1 XPORT paid at once, nothing to vesting.
+- The admin's `pause`, `unpause` and `withdrawNew` work.
+
+## First contract (`contract`): paused and empty
+
 | | |
 |---|---|
 | Contract | `klv1qqqqqqqqqqqqqpgqdq67w5qg84826d5v2x53j52r9qatpgp7vevsjun9x8` |
@@ -9,7 +51,7 @@
 | Deadline | 2027-05-05 23:59:59 UTC |
 | Admin | `klv1whe8z8zmcdkyxnk6w66mqry4m9a6yy6k3fc8z5mj2rpx4uul5njq5ah4v7` |
 
-## Transactions, 2026-12-05
+### Transactions, 2026-12-05
 
 | Call | Fee, KLV | Transaction |
 |---|---|---|
@@ -23,8 +65,13 @@
 | `pause` | 6.10 | `4eb2d7f7cab3ea70ea93f93fcfe9e79822f452fe3ecc8104e835152ac8525d67` |
 | `unpause` | 6.13 | `a9157366410f491d02a059b9ed624c3c3ef2de70fa6c431534cda6789835ef99` |
 | `withdrawNew` 1 XPORT | 6.56 | `d97a5faf396dcfe653c831659feb5d1ed1c8481d0da9201ee5d035b1c3c22642` |
+| `migrate` 100 TPORT | 7.73 | `476952b74ba2f6d228d4d7a6a673b44c7910bdfac785516646e059b1b9ccff5b` |
+| `pause` | 6.10 | `ee2c8add9e5ea72b711f186fd3a37fd67ee0fb4371ccc3877a765d14738afce6` |
+| `withdrawNew` 49,908 XPORT | 6.59 | `4fb6acd5eb417f9d82530aa7f2a13f1c9af50b7f9e222d032d87ff33d80c0777` |
+| `unpause` | 6.13 | `74ba32d02bb0f1c9b734bd901643b2107cdae80acec4beb82348bdfcc7c33b84` |
+| `pause` | 6.10 | `3533e9f4126e6b981b2dc8c2aad3534c5f057ed20d92093ad609b059c78915a2` |
 
-## Checks
+### Checks
 
 - Read-only checks after the deploy: 17 of 17.
 - The auditor's read-only call battery: 62 of 62, state unchanged.
