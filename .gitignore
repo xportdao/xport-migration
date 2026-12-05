@@ -1,0 +1,12 @@
+# Rust / klever-sc
+**/target/
+
+# Secrets and local settings
+.env
+.env.*
+*.pem
+
+.DS_Store
+
+# Python
+__pycache__/

@@ -1,0 +1,12 @@
+[package]
+name = "xport-migration-meta"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies.xport-migration]
+path = ".."
+
+[dependencies.klever-sc-meta]
+version = "=0.45.1"
+default-features = false

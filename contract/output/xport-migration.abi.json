@@ -1,0 +1,436 @@
+{
+    "buildInfo": {
+        "rustc": {
+            "version": "1.95.0",
+            "commitHash": "59807616e1fa2540724bfbac14d7976d7e4a3860",
+            "commitDate": "2026-04-14",
+            "channel": "Stable",
+            "short": "rustc 1.95.0 (59807616e 2026-04-14)"
+        },
+        "contractCrate": {
+            "name": "xport-migration",
+            "version": "0.1.0"
+        },
+        "framework": {
+            "name": "klever-sc",
+            "version": "0.45.1"
+        }
+    },
+    "name": "XportMigration",
+    "constructor": {
+        "docs": [
+            "Tokens, precision and the deadline are set once. The deployer becomes the admin, so the",
+            "admin address is never typed by hand. The swap starts closed; `unpause` opens it."
+        ],
+        "inputs": [
+            {
+                "name": "old_token",
+                "type": "TokenIdentifier"
+            },
+            {
+                "name": "new_token",
+                "type": "TokenIdentifier"
+            },
+            {
+                "name": "old_decimals",
+                "type": "u32"
+            },
+            {
+                "name": "new_decimals",
+                "type": "u32"
+            },
+            {
+                "name": "deadline",
+                "type": "u64"
+            }
+        ],
+        "outputs": []
+    },
+    "upgradeConstructor": {
+        "docs": [
+            "An upgrade only closes the swap. On mainnet the contract is deployed without the",
+            "upgradeable flag, so this code never runs there; it serves upgradeable testnet instances."
+        ],
+        "inputs": [],
+        "outputs": []
+    },
+    "endpoints": [
+        {
+            "docs": [
+                "Swap: exactly one transfer of the old token. The old token goes to the burn address and",
+                "the new token to the caller, in the same transaction. Returns the amount of new token paid."
+            ],
+            "name": "migrate",
+            "mutability": "mutable",
+            "payableInTokens": [
+                "*"
+            ],
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Funds the vault with the new token. Anyone may fund; only the admin can withdraw."
+            ],
+            "name": "fund",
+            "mutability": "mutable",
+            "payableInTokens": [
+                "*"
+            ],
+            "inputs": [],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "Withdraws the new token from the vault to the admin. Allowed at any time: it is the",
+                "emergency lever and the way to collect the remainder after the deadline. The contract",
+                "holds no old token, so there is nothing else to withdraw."
+            ],
+            "name": "withdrawNew",
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "amount",
+                    "type": "BigUint"
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "name": "pause",
+            "mutability": "mutable",
+            "inputs": [],
+            "outputs": []
+        },
+        {
+            "name": "unpause",
+            "mutability": "mutable",
+            "inputs": [],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "Two-step admin handover: the candidate confirms with their own signature. Until",
+                "`acceptAdmin` the current admin keeps the rights, so a typo in the address cannot lose them."
+            ],
+            "name": "proposeAdmin",
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "candidate",
+                    "type": "Address"
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "name": "cancelAdminProposal",
+            "mutability": "mutable",
+            "inputs": [],
+            "outputs": []
+        },
+        {
+            "name": "acceptAdmin",
+            "mutability": "mutable",
+            "inputs": [],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "How much new token `migrate` pays for `amount_in`. Fails with the same message as the",
+                "swap if the amount is zero or carries dust below the new token's precision."
+            ],
+            "name": "quote",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "amount_in",
+                    "type": "BigUint"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getVaultBalance",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "isPaused",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "bool"
+                }
+            ]
+        },
+        {
+            "name": "getBurnAddress",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "Address"
+                }
+            ]
+        },
+        {
+            "name": "getOldToken",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "TokenIdentifier"
+                }
+            ]
+        },
+        {
+            "name": "getNewToken",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "TokenIdentifier"
+                }
+            ]
+        },
+        {
+            "name": "getOldDecimals",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "u32"
+                }
+            ]
+        },
+        {
+            "name": "getNewDecimals",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "u32"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "End of the migration, Unix seconds. From this moment `migrate` and `fund` are closed for good."
+            ],
+            "name": "getDeadline",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "u64"
+                }
+            ]
+        },
+        {
+            "name": "getAdmin",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "Address"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Proposed admin; the zero address means there is no proposal."
+            ],
+            "name": "getPendingAdmin",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "Address"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Old token received and forwarded to the burn address."
+            ],
+            "name": "getTotalIn",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "New token paid out."
+            ],
+            "name": "getTotalOut",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Old token migrated by an address."
+            ],
+            "name": "getMigratedBy",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "address",
+                    "type": "Address"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getSwapCount",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "u64"
+                }
+            ]
+        }
+    ],
+    "events": [
+        {
+            "identifier": "initialized",
+            "inputs": [
+                {
+                    "name": "old_token",
+                    "type": "TokenIdentifier",
+                    "indexed": true
+                },
+                {
+                    "name": "new_token",
+                    "type": "TokenIdentifier",
+                    "indexed": true
+                },
+                {
+                    "name": "admin",
+                    "type": "Address",
+                    "indexed": true
+                },
+                {
+                    "name": "deadline",
+                    "type": "u64",
+                    "indexed": true
+                }
+            ]
+        },
+        {
+            "identifier": "migrated",
+            "inputs": [
+                {
+                    "name": "caller",
+                    "type": "Address",
+                    "indexed": true
+                },
+                {
+                    "name": "amount_in",
+                    "type": "BigUint",
+                    "indexed": true
+                },
+                {
+                    "name": "amount_out",
+                    "type": "BigUint",
+                    "indexed": true
+                }
+            ]
+        },
+        {
+            "identifier": "funded",
+            "inputs": [
+                {
+                    "name": "from",
+                    "type": "Address",
+                    "indexed": true
+                },
+                {
+                    "name": "amount",
+                    "type": "BigUint",
+                    "indexed": true
+                }
+            ]
+        },
+        {
+            "identifier": "withdrawn",
+            "inputs": [
+                {
+                    "name": "to",
+                    "type": "Address",
+                    "indexed": true
+                },
+                {
+                    "name": "amount",
+                    "type": "BigUint",
+                    "indexed": true
+                }
+            ]
+        },
+        {
+            "identifier": "pausedChanged",
+            "inputs": [
+                {
+                    "name": "paused",
+                    "type": "bool",
+                    "indexed": true
+                }
+            ]
+        },
+        {
+            "identifier": "adminProposed",
+            "inputs": [
+                {
+                    "name": "candidate",
+                    "type": "Address",
+                    "indexed": true
+                }
+            ]
+        },
+        {
+            "identifier": "adminChanged",
+            "inputs": [
+                {
+                    "name": "previous",
+                    "type": "Address",
+                    "indexed": true
+                },
+                {
+                    "name": "next",
+                    "type": "Address",
+                    "indexed": true
+                }
+            ]
+        }
+    ],
+    "kdaAttributes": [],
+    "types": {}
+}

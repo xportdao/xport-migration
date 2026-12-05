@@ -1,0 +1,5 @@
+# Pinned so that a reviewer rebuilds the same bytecode: a different rustc emits different wasm
+# from identical source. Dockerfile.build uses the same version.
+[toolchain]
+channel = "1.95.0"
+targets = ["wasm32v1-none", "wasm32-unknown-unknown"]

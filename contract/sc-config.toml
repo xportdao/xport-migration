@@ -1,0 +1,7 @@
+# Overflow checks in the release build: without them u64 wraps silently in KVM (KV-003).
+# The section name equals the contract name: it sets the name of the output wasm.
+[contracts.xport-migration]
+name = "xport-migration"
+
+[contracts.xport-migration.profile]
+overflow-checks = true

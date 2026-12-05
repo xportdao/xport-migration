@@ -1,0 +1,40 @@
+# Reproducible build of the xport-migration contract.
+#
+# The same source built in two different directories gives two different wasm files of the same
+# size: Cargo folds the absolute path of a path dependency into the crate metadata hash, which
+# enters symbol mangling and therefore the linked output. Pinning the toolchain is not enough;
+# the path must be fixed too. This image pins the toolchain, and the recipe mounts the contract
+# at the fixed path /project. Use scripts/build_reproducible.sh, which builds from a clean export
+# of a git revision:
+#
+#   scripts/build_reproducible.sh            # build HEAD, print the hashes
+#   scripts/build_reproducible.sh --update   # also copy the artifacts into contract/output/
+#
+# The mount point /project, the container platform (linux/arm64 for the committed artifact) and
+# the pinned versions below are part of the recipe. Change any of them and the hash changes.
+FROM rust:1.95.0-bookworm
+
+# ksc builds against wasm32v1-none; the workspace also resolves wasm32-unknown-unknown.
+RUN rustup target add wasm32v1-none wasm32-unknown-unknown
+
+# sc-meta 0.45.1: the same tool the Klever SDK ships as `ksc`.
+RUN cargo install klever-sc-meta --version 0.45.1 --locked
+
+# binaryen is pinned because sc-meta runs `wasm-opt` when it is on PATH and silently skips it
+# when it is not, and a different binaryen version optimises differently.
+ARG BINARYEN=123
+RUN set -eux; \
+    arch="$(dpkg --print-architecture)"; \
+    case "$arch" in \
+      arm64) b=aarch64 ;; \
+      amd64) b=x86_64 ;; \
+      *) echo "unsupported architecture: $arch" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL "https://github.com/WebAssembly/binaryen/releases/download/version_${BINARYEN}/binaryen-version_${BINARYEN}-${b}-linux.tar.gz" -o /tmp/binaryen.tgz; \
+    tar -xzf /tmp/binaryen.tgz -C /opt; \
+    ln -s "/opt/binaryen-version_${BINARYEN}/bin/wasm-opt" /usr/local/bin/wasm-opt; \
+    rm /tmp/binaryen.tgz; \
+    wasm-opt --version
+
+WORKDIR /project
+CMD ["sc-meta", "all", "build"]
