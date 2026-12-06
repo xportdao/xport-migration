@@ -31,6 +31,20 @@
 | `migrate` 1 TPORT, address with a limit | 8.30 | `bbcd660ba7ec67aacaceb17768fc5172ed7292ede298a9c6d1751a2a556caa9d` |
 | `pause` | 6.36 | `3eb00e0e804b1981213ce2e8ba69c5a184faa6e3de4b3526fd7b368064ebb530` |
 
+### Funding and opening, 2026-12-06
+
+| Call | Fee, KLV | Transaction |
+|---|---|---|
+| `fund` 425,067 XPORT | 6.50 | `803bfde13f6807ef2b31ee65d625d27bf36ccfcb343ed74766d048d3cad46b65` |
+| `unpause`, 16:49:24 UTC | 6.38 | `cf007c7c37c4118f3d34e44edec135a5d6fd78afe0989b9ea7d298f1e206b2c3` |
+| `migrate` 11,613.175753 TPORT, address with a limit | 8.92 | `baad8876bd45fc8523578da5b437738207d1490e586f1460743d5d963fbc992f` |
+| `pause`, 18:04:32 UTC | 6.36 | `d46194cd281767007f9cc01d2b53e72cfe2cbda5cb91af89c256ddfedec2c173` |
+| `unpause`, 18:07:32 UTC | 6.38 | `ec2e1013978c4cec9dc18b0d9a568a9bd3f9a84a6ef94c1294ad8c1f9f60476a` |
+
+Vault 426,067.999871 XPORT after the funding: everything the contract can owe, 426,067.705764
+XPORT, is covered. The swap above paid the rest of the limit, 1,774.491349 XPORT, at once, vested
+9,838.684404 and released 63.613668 of it, equal to the schedule at the block time.
+
 ### Checks
 
 - Read-only checks after the deploy: 30 of 30, among them every instant limit.
